@@ -1,0 +1,17 @@
+"""Engine plane UVs need a local V flip to keep the paper character upright."""
+exec(compile((__import__('pathlib').Path(__file__).with_name('helpers.py')).read_text(encoding='utf-8-sig'),'helpers.py','exec'),globals())
+E=unreal.MaterialEditingLibrary;m=A.load_asset('/Game/DreamSeeker/PlayerArt/M_DreamInkReadable');E.delete_all_material_expressions(m)
+def node(cls,x,y):return E.create_material_expression(m,cls,x,y)
+def link(a,b,p,output=''):assert E.connect_material_expressions(a,output,b,p)
+uv=node(unreal.MaterialExpressionTextureCoordinate,-1400,0);u=node(unreal.MaterialExpressionComponentMask,-1200,0);u.set_editor_property('r',True);u.set_editor_property('g',False);u.set_editor_property('b',False);u.set_editor_property('a',False);v=node(unreal.MaterialExpressionComponentMask,-1200,150);v.set_editor_property('r',False);v.set_editor_property('g',True);v.set_editor_property('b',False);v.set_editor_property('a',False)
+for mask in (u,v):link(uv,mask,E.get_material_expression_input_names(mask)[0])
+flip=node(unreal.MaterialExpressionOneMinus,-1000,150);link(v,flip,E.get_material_expression_input_names(flip)[0]);coords=node(unreal.MaterialExpressionAppendVector,-800,0);link(u,coords,'A');link(flip,coords,'B')
+scale=node(unreal.MaterialExpressionConstant2Vector,-800,200);scale.set_editor_property('r',192/2048);scale.set_editor_property('g',192/2048);mul=node(unreal.MaterialExpressionMultiply,-600,0);link(coords,mul,'A');link(scale,mul,'B')
+cx=node(unreal.MaterialExpressionScalarParameter,-1000,400);cx.set_editor_property('parameter_name','CellX');cx.set_editor_property('default_value',0);cy=node(unreal.MaterialExpressionScalarParameter,-1000,550);cy.set_editor_property('parameter_name','CellY');cy.set_editor_property('default_value',768);offset=node(unreal.MaterialExpressionAppendVector,-750,400);link(cx,offset,'A');link(cy,offset,'B');size=node(unreal.MaterialExpressionConstant2Vector,-750,600);size.set_editor_property('r',2048);size.set_editor_property('g',2048);div=node(unreal.MaterialExpressionDivide,-500,400);link(offset,div,'A');link(size,div,'B');add=node(unreal.MaterialExpressionAdd,-300,0);link(mul,add,'A');link(div,add,'B')
+sample=node(unreal.MaterialExpressionTextureSampleParameter2D,-100,0);sample.set_editor_property('parameter_name','CharacterSheet');sample.set_editor_property('texture',A.load_asset('/Game/DreamSeeker/Levels/LastRace/Materials/T_LastRaceInkColor'));link(add,sample,'UVs');eye=node(unreal.MaterialExpressionEyeAdaptation,100,400);divide=node(unreal.MaterialExpressionDivide,300,0);link(sample,divide,'A','RGB');link(eye,divide,'B');E.connect_material_property(divide,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR);E.connect_material_property(sample,'A',unreal.MaterialProperty.MP_OPACITY_MASK);E.recompile_material(m);assert A.save_loaded_asset(m,False)
+bp=A.load_asset('/Game/DreamSeeker/Levels/LastRace/BP_LastRaceRival')
+for h in sub.k2_gather_subobject_data_for_blueprint(bp):
+ o=data.get_object_for_blueprint(data.get_data(h),bp)
+ if isinstance(o,unreal.StaticMeshComponent) and o.get_name().startswith('InkQuad'):o.set_material(0,m)
+compile_save(bp)
+unreal.log('FULL_GAME_INK_ORIENTATION_FIXED')
