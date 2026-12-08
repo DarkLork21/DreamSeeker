@@ -18,4 +18,4 @@ Verified native playthroughs at 30, 60 and 120 FPS: countdown → race → conti
 
 The original one-time authoring scripts remain available: build_last_race.py, build_last_race_scene.py, refine_last_race_character.py, restore_last_race_ink_color.py, fix_last_race_exposure.py, fix_last_race_atlas_mips.py, add_last_race_audio.py, fix_last_race_cutscene.py. The current revision rebuilds the director/HUD with revise_last_race.py, followed by add_race_start_signal.py. align_race_contact.py and preserve_cinematic_pause.py retain the incremental refinements, already incorporated in revise_last_race.py. These scripts are not runtime dependencies; do not rerun one-time graph patches over already patched assets. Run validation separately.
 
-`GameFeatures` is enabled to match the current team AssetManager scan of GameFeatureData.
+The full-game integration removed the unused GameFeatureData scan and disabled GameFeatures after confirming no game-feature assets exist. This keeps the Blueprint project compatible with Unreal's prebuilt Windows runtime.
